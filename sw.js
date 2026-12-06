@@ -1,5 +1,5 @@
-const CACHE='arise-shell-dd9eb06df9d2e4';
-const FILES=["index.html","manifest.json","favicon.svg","icon-192.png","icon-512.png","apple-touch-icon.png","assets/firebase-f4AVBQZ3.js","assets/index-C9HYhrMG.js","assets/index-eNOfx_MS.css","assets/index.esm-Dcr9_NPL.js"];
+const CACHE='arise-shell-e40ddb357da821';
+const FILES=["index.html","manifest.json","favicon.svg","icon-192.png","icon-512.png","apple-touch-icon.png","assets/firebase-f4AVBQZ3.js","assets/index-C2ajrGJq.css","assets/index-DmUzAvpl.js","assets/index.esm-Dcr9_NPL.js"];
 const urlFor=file=>new URL(file,self.registration.scope).href;
 const ALLOWED=new Set(FILES.map(urlFor));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(urlFor(file),{cache:'reload'}))))));
