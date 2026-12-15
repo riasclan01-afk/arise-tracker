@@ -1,0 +1,38 @@
+name: Verify ARISE Android 1.0.0
+on:
+  push:
+    branches: [arise-android-assembly]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release-file:
+    if: github.repository == 'riasclan01-afk/arise-tracker' && github.ref == 'refs/heads/arise-android-assembly'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.5'
+      - name: Install the matching audio library
+        run: python -m pip install --only-binary=:all: --no-deps numpy==2.5.3
+      - name: Render the three original mixes
+        run: python music.py
+      - name: Reassemble the original signed file and verify SHA-256
+        run: python assemble.py
+      - name: Send the verified APK to the unpublished release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          $draft = gh api repos/riasclan01-afk/arise-tracker/releases/482648229 | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'android-v1.0.0' -or $draft.assets.Count) {throw 'Unexpected release state'}
+          $url='https://uploads.github.com/repos/riasclan01-afk/arise-tracker/releases/482648229/assets?name=ARISE-1GB.apk'
+          $headers=@{Authorization="Bearer $env:GH_TOKEN"; 'User-Agent'='ARISE-Release'}
+          $asset=Invoke-RestMethod -Uri $url -Method Post -Headers $headers -InFile ./ARISE-1GB.apk -ContentType 'application/vnd.android.package-archive' -MaximumRedirection 0 -TimeoutSec 900
+          $asset | Select-Object name,size,state,digest
+          if($asset.state -ne 'uploaded' -or $asset.size -ne 999880263 -or $asset.digest -ne 'sha256:6deeca80602dcbcacb92eac6a9cc66af24c2bd1b16c6d0fa889e98517e7ae989'){throw 'Check the uploaded asset'}
+
