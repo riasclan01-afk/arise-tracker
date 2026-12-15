@@ -1,4 +1,4 @@
-name: Verify ARISE Android 1.0.0
+name: Verify ARISE Android 1.0.1
 on:
   push:
     branches: [arise-android-assembly]
@@ -28,11 +28,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference='Stop'
-          $draft = gh api repos/riasclan01-afk/arise-tracker/releases/482648229 | ConvertFrom-Json
-          if (!$draft.draft -or $draft.tag_name -ne 'android-v1.0.0' -or $draft.assets.Count) {throw 'Unexpected release state'}
-          $url='https://uploads.github.com/repos/riasclan01-afk/arise-tracker/releases/482648229/assets?name=ARISE-1GB.apk'
+          $draft = gh api repos/riasclan01-afk/arise-tracker/releases/482679401 | ConvertFrom-Json
+          if (!$draft.draft -or $draft.tag_name -ne 'android-v1.0.1' -or $draft.assets.Count) {throw 'Unexpected release state'}
+          $url='https://uploads.github.com/repos/riasclan01-afk/arise-tracker/releases/482679401/assets?name=ARISE-1GB.apk'
           $headers=@{Authorization="Bearer $env:GH_TOKEN"; 'User-Agent'='ARISE-Release'}
           $asset=Invoke-RestMethod -Uri $url -Method Post -Headers $headers -InFile ./ARISE-1GB.apk -ContentType 'application/vnd.android.package-archive' -MaximumRedirection 0 -TimeoutSec 900
           $asset | Select-Object name,size,state,digest
-          if($asset.state -ne 'uploaded' -or $asset.size -ne 999880263 -or $asset.digest -ne 'sha256:6deeca80602dcbcacb92eac6a9cc66af24c2bd1b16c6d0fa889e98517e7ae989'){throw 'Check the uploaded asset'}
+          if($asset.state -ne 'uploaded' -or $asset.size -ne 1011645001 -or $asset.digest -ne 'sha256:85c689512215090e1a11a2f31bb1340ffefa99f04e5dc35bf2af2457467e28d7'){throw 'Check the uploaded asset'}
 
